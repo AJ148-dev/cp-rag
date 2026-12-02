@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -95,3 +96,53 @@ class Retriever:
         if method not in METHODS:
             raise ValueError(f"method must be one of {METHODS}")
         return getattr(self, f"{method}_search")(query, k)
+
+    def explain(self, query: str, k: int = 5, method: str = "rerank",
+                pool: int = 50, rerank_pool: int = 30) -> tuple[list[Hit], list[dict], list[dict]]:
+        """Same results as search(), plus per-stage timings and each hit's BM25 / dense rank.
+
+        Returns (hits, stages, ranks) where stages is [{"name", "ms"}] and ranks[i] is
+        {"bm25": rank or None, "dense": rank or None} for hits[i] (1-based, within the top `pool`).
+        """
+        if method not in METHODS:
+            raise ValueError(f"method must be one of {METHODS}")
+        stages: list[dict] = []
+
+        def timed(name, fn):
+            t0 = time.perf_counter()
+            out = fn()
+            stages.append({"name": name, "ms": round((time.perf_counter() - t0) * 1000, 1)})
+            return out
+
+        bm25 = timed("BM25", lambda: self.bm25_search(query, pool)) if method != "dense" else []
+        dense = timed("Embeddings", lambda: self.dense_search(query, pool)) if method != "bm25" else []
+
+        if method == "bm25":
+            hits = bm25[:k]
+        elif method == "dense":
+            hits = dense[:k]
+        else:
+            def fuse(n):
+                fused: dict[str, float] = {}
+                by_id: dict[str, Chunk] = {}
+                for ranked in (bm25, dense):
+                    for r, h in enumerate(ranked):
+                        fused[h.chunk.id] = fused.get(h.chunk.id, 0.0) + 1.0 / (60 + r + 1)
+                        by_id[h.chunk.id] = h.chunk
+                best = sorted(fused, key=fused.get, reverse=True)[:n]
+                return [Hit(by_id[i], fused[i]) for i in best]
+
+            fused = timed("Fusion (RRF)", lambda: fuse(rerank_pool if method == "rerank" else k))
+            if method == "hybrid" or self.reranker is None:
+                hits = fused[:k]
+            else:
+                def rerank():
+                    scores = self.reranker.predict([(query, passage(h.chunk)) for h in fused])
+                    order = np.argsort(-scores)[:k]
+                    return [Hit(fused[i].chunk, scores[i]) for i in order]
+                hits = timed("Reranker", rerank)
+
+        bm25_rank = {h.chunk.id: r + 1 for r, h in enumerate(bm25)}
+        dense_rank = {h.chunk.id: r + 1 for r, h in enumerate(dense)}
+        ranks = [{"bm25": bm25_rank.get(h.chunk.id), "dense": dense_rank.get(h.chunk.id)} for h in hits]
+        return hits, stages, ranks

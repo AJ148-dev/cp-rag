@@ -1,26 +1,49 @@
-"""FastAPI service: /search returns ranked chunks, /ask adds a Gemini-generated answer.
+"""FastAPI service.
+
+/search        ranked chunks, with per-stage timings and BM25 / dense ranks
+/ask           Gemini-generated cited answer (single JSON response)
+/ask/stream    the same, as server-sent events: sources first, then answer text as it is generated
 
 Run: uvicorn cprag.api:app --port 8000
 """
 from __future__ import annotations
 
+import json
 import os
 import time
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from .generate import GeminiError, answer
-from .retriever import Retriever
+from .generate import DEFAULT_MODEL, GeminiError, answer, stream_answer
+from .retriever import EMBED_MODEL, RERANK_MODEL, Retriever
 
 INDEX_DIR = Path(os.environ.get("CPRAG_INDEX", Path(__file__).resolve().parents[1] / "index"))
-
-app = FastAPI(title="CP-Algorithms RAG", version="1.0")
-retriever = Retriever(INDEX_DIR)
 STATIC = Path(__file__).resolve().parent / "static"
+EVAL_RESULTS = Path(__file__).resolve().parents[1] / "eval" / "results.json"
+Method = Literal["bm25", "dense", "hybrid", "rerank"]
+
+app = FastAPI(title="CP-Algorithms RAG", version="1.1")
+retriever = Retriever(INDEX_DIR)
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    k: int = Field(default=5, ge=1, le=10)
+    method: Method = "rerank"
+
+
+def _retrieve(q: str, k: int, method: str) -> tuple[list, dict]:
+    t0 = time.perf_counter()
+    hits, stages, ranks = retriever.explain(q, k=k, method=method)
+    results = [{**h.to_dict(), "rank_bm25": r["bm25"], "rank_dense": r["dense"]}
+               for h, r in zip(hits, ranks)]
+    meta = {"query": q, "method": method, "stages": stages,
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1)}
+    return hits, {**meta, "results": results}
 
 
 @app.get("/", include_in_schema=False)
@@ -28,34 +51,52 @@ def ui():
     return FileResponse(STATIC / "index.html")
 
 
-class AskRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=500)
-    k: int = Field(default=5, ge=1, le=10)
-    method: Literal["bm25", "dense", "hybrid", "rerank"] = "rerank"
-
-
 @app.get("/health")
 def health():
-    return {"status": "ok", "chunks": len(retriever.chunks)}
+    evals = json.loads(EVAL_RESULTS.read_text()) if EVAL_RESULTS.exists() else {}
+    return {"status": "ok", "chunks": len(retriever.chunks),
+            "articles": len({c.doc for c in retriever.chunks}),
+            "models": {"embedding": EMBED_MODEL, "reranker": RERANK_MODEL,
+                       "llm": os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)},
+            "eval": evals}
 
 
 @app.get("/search")
 def search(q: str = Query(min_length=3, max_length=500),
            k: int = Query(default=5, ge=1, le=20),
-           method: Literal["bm25", "dense", "hybrid", "rerank"] = "rerank"):
-    t0 = time.perf_counter()
-    hits = retriever.search(q, k=k, method=method)
-    return {"query": q, "method": method,
-            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-            "results": [h.to_dict() for h in hits]}
+           method: Method = "rerank"):
+    return _retrieve(q, k, method)[1]
 
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    hits = retriever.search(req.question, k=req.k, method=req.method)
-    sources = [h.to_dict() for h in hits]
+    hits, body = _retrieve(req.question, req.k, req.method)
     try:
         text = answer(req.question, hits)
     except GeminiError as e:
         raise HTTPException(e.status, str(e))
-    return {"question": req.question, "answer": text, "sources": sources}
+    return {"question": req.question, "answer": text, "sources": body["results"]}
+
+
+def _sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data)}\n\n"
+
+
+@app.post("/ask/stream")
+def ask_stream(req: AskRequest):
+    hits, body = _retrieve(req.question, req.k, req.method)
+
+    def events():
+        yield _sse("sources", body)
+        t0 = time.perf_counter()
+        try:
+            for piece in stream_answer(req.question, hits):
+                yield _sse("delta", {"text": piece})
+        except GeminiError as e:
+            yield _sse("error", {"status": e.status, "message": str(e)})
+            return
+        yield _sse("done", {"ms": round((time.perf_counter() - t0) * 1000, 1),
+                            "model": os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)})
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

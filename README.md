@@ -59,17 +59,22 @@ uvicorn cprag.api:app --port 8000      # UI at http://localhost:8000, API docs a
 
 ### Web UI
 
-Open http://localhost:8000 after starting the server. Type a question (or pick an example), choose the
-retrieval method, and see the Gemini answer next to its sources. Citations like [1] are clickable and jump to
-the matching source card; formulas are rendered with KaTeX. Search results appear immediately, without waiting
-for the answer.
+Open http://localhost:8000 after starting the server.
+
+- **Streaming answers:** Gemini's answer appears as it is generated, with clickable [1] citations that
+  highlight the matching source.
+- **Pipeline view:** each stage (BM25, embeddings, fusion, reranker, Gemini) with its latency.
+- **Why each source was chosen:** every source card shows its BM25 rank and embedding rank, which makes it
+  easy to see how hybrid retrieval and reranking change the order.
+- Switch retrieval methods live, expand sources, copy the answer, recent searches, light and dark themes.
 
 ### API
 
 | Endpoint | Description |
 |---|---|
-| `GET /search?q=...&k=5&method=rerank` | Ranked chunks; `method` is `bm25`, `dense`, `hybrid` or `rerank` |
-| `POST /ask` `{"question": "...", "k": 5}` | Cited answer plus the source chunks |
+| `GET /search?q=...&k=5&method=rerank` | Ranked chunks with stage timings and BM25 / embedding ranks; `method` is `bm25`, `dense`, `hybrid` or `rerank` |
+| `POST /ask` `{"question": "...", "k": 5, "method": "rerank"}` | Cited answer plus the source chunks |
+| `POST /ask/stream` (same body) | Server-sent events: `sources`, then `delta` text pieces, then `done` |
 | `GET /health` | Liveness and chunk count |
 
 ## Layout

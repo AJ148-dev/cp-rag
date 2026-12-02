@@ -1,7 +1,9 @@
 """Answer generation with Google Gemini, grounded in retrieved chunks."""
 from __future__ import annotations
 
+import json
 import os
+from collections.abc import Iterator
 
 import httpx
 from dotenv import load_dotenv
@@ -36,30 +38,61 @@ def build_prompt(question: str, hits: list[Hit]) -> str:
     return "Sources:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}"
 
 
-def answer(question: str, hits: list[Hit], timeout: float = 60.0) -> str:
+def _config() -> tuple[str, str]:
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         raise GeminiError("GEMINI_API_KEY is not set (get one at https://aistudio.google.com/apikey)", 503)
-    model = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    return api_key, os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
-    payload = {
+
+def _payload(question: str, hits: list[Hit]) -> dict:
+    return {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": build_prompt(question, hits)}]}],
         "generationConfig": {"temperature": 0.2},
     }
+
+
+def _check_status(status: int, text: str) -> None:
+    if status == 429:
+        raise GeminiError("Gemini rate limit reached; retry shortly.", 429)
+    if status in (400, 401, 403):
+        raise GeminiError(f"Gemini rejected the request ({status}): {text[:200]}", 503)
+    if status != 200:
+        raise GeminiError(f"Gemini error {status}: {text[:200]}")
+
+
+def stream_answer(question: str, hits: list[Hit], timeout: float = 60.0) -> Iterator[str]:
+    """Yield the answer text in pieces as Gemini generates it."""
+    api_key, model = _config()
+    url = f"{API_URL}/models/{model}:streamGenerateContent?alt=sse"
+    try:
+        with httpx.stream("POST", url, json=_payload(question, hits),
+                          headers={"x-goog-api-key": api_key}, timeout=timeout) as resp:
+            if resp.status_code != 200:
+                _check_status(resp.status_code, resp.read().decode(errors="replace"))
+            for line in resp.iter_lines():
+                if not line.startswith("data:"):
+                    continue
+                event = json.loads(line[5:])
+                for cand in event.get("candidates", []):
+                    for part in cand.get("content", {}).get("parts", []):
+                        if part.get("text"):
+                            yield part["text"]
+    except httpx.HTTPError as e:
+        raise GeminiError(f"Could not reach the Gemini API: {e}") from e
+
+
+def answer(question: str, hits: list[Hit], timeout: float = 60.0) -> str:
+    api_key, model = _config()
+    payload = _payload(question, hits)
     try:
         resp = httpx.post(f"{API_URL}/models/{model}:generateContent", json=payload,
                           headers={"x-goog-api-key": api_key}, timeout=timeout)
     except httpx.HTTPError as e:
         raise GeminiError(f"Could not reach the Gemini API: {e}") from e
 
-    if resp.status_code == 429:
-        raise GeminiError("Gemini rate limit reached; retry shortly.", 429)
-    if resp.status_code in (400, 401, 403):
-        raise GeminiError(f"Gemini rejected the request ({resp.status_code}): {resp.text[:200]}", 503)
-    if resp.status_code != 200:
-        raise GeminiError(f"Gemini error {resp.status_code}: {resp.text[:200]}")
-
+    _check_status(resp.status_code, resp.text)
     body = resp.json()
     try:
         parts = body["candidates"][0]["content"]["parts"]
