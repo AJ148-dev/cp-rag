@@ -1,14 +1,3 @@
----
-title: CP-Algorithms RAG
-emoji: 🔎
-colorFrom: indigo
-colorTo: pink
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Hybrid RAG search and Q&A over cp-algorithms.com
----
-
 # CP-Algorithms RAG
 
 Semantic search and question answering over the 163 algorithm articles on
@@ -89,23 +78,6 @@ Open http://localhost:8000 after starting the server.
 | `POST /ask` `{"question": "...", "k": 5, "method": "rerank"}` | Cited answer plus the source chunks |
 | `POST /ask/stream` (same body) | Server-sent events: `sources`, then `delta` text pieces, then `done` |
 | `GET /health` | Liveness and chunk count |
-
-## Deploy (Hugging Face Spaces)
-
-The app needs about 1.5 GB of RAM (PyTorch plus two small models), which fits the free CPU tier of
-Hugging Face Spaces. The `Dockerfile` installs CPU-only PyTorch, downloads the articles, builds the index and
-caches both models at build time; the YAML block at the top of this README is the Space configuration.
-
-1. Create a Space at https://huggingface.co/new-space with **Docker** as the SDK (blank template).
-2. In the Space's **Settings > Variables and secrets**, add a secret `GEMINI_API_KEY`.
-   Optionally set `ASK_LIMIT_PER_10_MIN` (default 20 answers per visitor per 10 minutes; search is unlimited).
-3. Push this repository to the Space:
-   ```bash
-   git remote add space https://huggingface.co/spaces/<your-username>/cp-rag
-   git push space main     # username + a Hugging Face access token with write permission
-   ```
-The first build takes several minutes. The same image runs on any Docker host:
-`docker build -t cp-rag . && docker run -p 7860:7860 -e GEMINI_API_KEY=... cp-rag`.
 
 ## Layout
 

@@ -1,8 +1,0 @@
-.venv/
-.git/
-.env
-index/
-data/corpus_repo/
-__pycache__/
-*.pyc
-.DS_Store
