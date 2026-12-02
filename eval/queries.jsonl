@@ -1,0 +1,58 @@
+{"q": "which edges, if removed, would disconnect an undirected graph?", "rel": ["graph/bridge-searching", "graph/bridge-searching-online"]}
+{"q": "vertices whose removal splits the graph into more components", "rel": ["graph/cutpoints"]}
+{"q": "shortest path when edge weights are only zero or one", "rel": ["graph/01_bfs"]}
+{"q": "shortest paths from one source with negative edge weights allowed", "rel": ["graph/bellman_ford", "graph/desopo_pape"]}
+{"q": "detect whether a graph contains a cycle of negative total weight", "rel": ["graph/finding-negative-cycle-in-graph", "graph/bellman_ford"]}
+{"q": "distances between every pair of nodes in a dense graph", "rel": ["graph/all-pair-shortest-path-floyd-warshall"]}
+{"q": "order tasks so that every dependency comes before the task that needs it", "rel": ["graph/topological-sort"]}
+{"q": "collapse a directed graph into a DAG of mutually reachable groups", "rel": ["graph/strongly-connected-components"]}
+{"q": "satisfy a boolean formula where every clause has two literals", "rel": ["graph/2SAT"]}
+{"q": "can the vertices be colored with two colors so no edge joins the same color", "rel": ["graph/bipartite-check"]}
+{"q": "maximum matching between two groups of vertices", "rel": ["graph/kuhn_maximum_bipartite_matching", "graph/hungarian-algorithm"]}
+{"q": "assign n workers to n jobs minimizing the total cost", "rel": ["graph/hungarian-algorithm", "graph/Assignment-problem-min-flow"]}
+{"q": "fastest algorithm for max flow using level graphs and blocking flows", "rel": ["graph/dinic", "graph/mpm"]}
+{"q": "connect all cities with roads of minimum total length", "rel": ["graph/mst_kruskal", "graph/mst_prim", "graph/mst_kruskal_with_dsu"]}
+{"q": "find the closest common parent of two nodes in a rooted tree", "rel": ["graph/lca", "graph/lca_binary_lifting", "graph/lca_farachcoltonbender", "graph/lca_tarjan"]}
+{"q": "answer path queries on a tree by splitting it into chains", "rel": ["graph/hld"]}
+{"q": "count how many spanning trees a graph has using a matrix determinant", "rel": ["graph/kirchhoff-theorem"]}
+{"q": "walk that uses every edge exactly once", "rel": ["graph/euler_path"]}
+{"q": "encode a labeled tree as a sequence of n-2 numbers", "rel": ["graph/pruefer_code"]}
+{"q": "merge sets and check whether two elements are in the same set quickly", "rel": ["data_structures/disjoint_set_union"]}
+{"q": "prefix sums with point updates in logarithmic time using lowbit", "rel": ["data_structures/fenwick"]}
+{"q": "range sum queries and range assignment with lazy propagation", "rel": ["data_structures/segment_tree"]}
+{"q": "idempotent range minimum queries answered in constant time after n log n preprocessing", "rel": ["data_structures/sparse-table", "sequences/rmq"]}
+{"q": "balanced binary search tree that uses random priorities", "rel": ["data_structures/treap"]}
+{"q": "queue that can report its minimum element in O(1)", "rel": ["data_structures/stack_queue_modification"]}
+{"q": "split the array into blocks of size about square root of n to answer queries", "rel": ["data_structures/sqrt_decomposition", "data_structures/sqrt-tree"]}
+{"q": "longest strictly increasing subsequence in n log n", "rel": ["dynamic_programming/longest_increasing_subsequence"]}
+{"q": "choose items with weights to maximize value without exceeding capacity", "rel": ["dynamic_programming/knapsack"]}
+{"q": "speed up a dp where the optimal split point is monotone", "rel": ["dynamic_programming/divide-and-conquer-dp", "dynamic_programming/knuth-optimization"]}
+{"q": "tiling a grid with dominoes using bitmask dp over the column profile", "rel": ["dynamic_programming/profile-dynamics"]}
+{"q": "maintain lines and query the minimum value at a point x", "rel": ["geometry/convex_hull_trick"]}
+{"q": "smallest convex polygon containing all given points", "rel": ["geometry/convex-hull"]}
+{"q": "count integer points inside a polygon from its area and boundary points", "rel": ["geometry/picks-theorem", "geometry/lattice-points"]}
+{"q": "closest pair among n points in the plane", "rel": ["geometry/nearest_points"]}
+{"q": "do two line segments cross each other", "rel": ["geometry/check-segments-intersection", "geometry/segments-intersection"]}
+{"q": "compute a to the power b quickly by repeated squaring", "rel": ["algebra/binary-exp"]}
+{"q": "find x and y such that a x plus b y equals gcd of a and b", "rel": ["algebra/extended-euclid-algorithm", "algebra/linear-diophantine-equation"]}
+{"q": "inverse of a number modulo a prime", "rel": ["algebra/module-inverse"]}
+{"q": "list all primes up to n efficiently", "rel": ["algebra/sieve-of-eratosthenes", "algebra/prime-sieve-linear"]}
+{"q": "count integers up to n that are coprime with n", "rel": ["algebra/phi-function"]}
+{"q": "solve a system of congruences with pairwise coprime moduli", "rel": ["algebra/chinese-remainder-theorem", "algebra/garners-algorithm"]}
+{"q": "multiply two large polynomials faster than quadratic time", "rel": ["algebra/fft", "algebra/polynomial"]}
+{"q": "test whether a large number is prime probabilistically", "rel": ["algebra/primality_tests"]}
+{"q": "iterate over all subsets of a bitmask", "rel": ["algebra/all-submasks"]}
+{"q": "number of ways to distribute identical balls into distinct boxes", "rel": ["combinatorics/stars_and_bars"]}
+{"q": "number of valid parenthesis strings of length 2n", "rel": ["combinatorics/catalan-numbers", "combinatorics/bracket_sequences"]}
+{"q": "count objects up to rotation symmetry", "rel": ["combinatorics/burnside"]}
+{"q": "find all occurrences of a pattern in a text in linear time", "rel": ["string/prefix-function", "string/z-function", "string/rabin-karp", "string/string-hashing"]}
+{"q": "search for many dictionary words in a text simultaneously", "rel": ["string/aho_corasick"]}
+{"q": "all palindromic substrings in linear time", "rel": ["string/manacher"]}
+{"q": "sort all suffixes of a string", "rel": ["string/suffix-array"]}
+{"q": "who wins a game of taking stones from several piles", "rel": ["game_theory/sprague-grundy-nim"]}
+{"q": "detect a cycle in a linked list with two pointers", "rel": ["others/tortoise_and_hare"]}
+{"q": "find the maximum of a unimodal function", "rel": ["num_methods/ternary_search"]}
+{"q": "people in a circle eliminating every k-th one, who survives", "rel": ["others/josephus_problem"]}
+{"q": "smallest non-negative integer missing from an array", "rel": ["sequences/mex"]}
+{"q": "solve a system of linear equations by row reduction", "rel": ["linear_algebra/linear-system-gauss"]}
+{"q": "k-th smallest element without fully sorting", "rel": ["sequences/k-th"]}
