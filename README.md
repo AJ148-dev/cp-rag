@@ -28,17 +28,19 @@ Markdown articles ──► chunker ──► 1,611 chunks (title + section + ~2
 
 ## Results
 
-58 hand-labelled natural-language questions (`eval/queries.jsonl`), each mapped to the
-article(s) that answer it. Metrics are article-level; latency is retrieval only, on CPU (Apple Silicon).
+95 labelled natural-language questions (`eval/queries.jsonl`) covering 124 of the 163 articles, each
+mapped to the article(s) that answer it. Most are phrased as problem descriptions rather than algorithm names
+(e.g. "which two of n cities on a map are nearest to each other?"), so keyword overlap with article titles is
+low. Metrics are article-level; latency is retrieval only, on CPU (Apple Silicon).
 
 | Method | Recall@1 | Recall@3 | Recall@5 | MRR@10 | p50 latency |
 |---|---|---|---|---|---|
-| BM25 | 0.603 | 0.862 | 0.897 | 0.738 | 1 ms |
-| Dense (bge-small) | 0.724 | 0.845 | 0.862 | 0.788 | 6 ms |
-| Hybrid (RRF) | 0.707 | 0.897 | 0.931 | 0.806 | 8 ms |
-| **Hybrid + reranker** | **0.793** | **0.948** | **0.948** | **0.870** | 241 ms |
+| BM25 | 0.484 | 0.726 | 0.779 | 0.615 | 1 ms |
+| Dense (bge-small) | 0.611 | 0.789 | 0.832 | 0.709 | 6 ms |
+| Hybrid (RRF) | 0.568 | 0.821 | 0.884 | 0.708 | 8 ms |
+| **Hybrid + reranker** | **0.758** | **0.863** | **0.884** | **0.813** | 237 ms |
 
-Reranking raises top-1 accuracy from 60% (BM25) to 79%, at the cost of about 240 ms per query.
+Reranking raises top-1 accuracy from 48% (BM25) and 61% (embeddings) to 76%, at the cost of about 237 ms per query.
 
 ## Run it
 

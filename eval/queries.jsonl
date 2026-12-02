@@ -1,41 +1,41 @@
-{"q": "which edges, if removed, would disconnect an undirected graph?", "rel": ["graph/bridge-searching", "graph/bridge-searching-online"]}
-{"q": "vertices whose removal splits the graph into more components", "rel": ["graph/cutpoints"]}
+{"q": "a road network: which single roads, if closed, would cut some cities off from the rest?", "rel": ["graph/bridge-searching", "graph/bridge-searching-online"]}
+{"q": "which intersections are critical, so that closing any one of them splits the road network?", "rel": ["graph/cutpoints"]}
 {"q": "shortest path when edge weights are only zero or one", "rel": ["graph/01_bfs"]}
 {"q": "shortest paths from one source with negative edge weights allowed", "rel": ["graph/bellman_ford", "graph/desopo_pape"]}
-{"q": "detect whether a graph contains a cycle of negative total weight", "rel": ["graph/finding-negative-cycle-in-graph", "graph/bellman_ford"]}
+{"q": "is there a loop I can keep going around forever that makes my total cost keep dropping?", "rel": ["graph/finding-negative-cycle-in-graph", "graph/bellman_ford"]}
 {"q": "distances between every pair of nodes in a dense graph", "rel": ["graph/all-pair-shortest-path-floyd-warshall"]}
 {"q": "order tasks so that every dependency comes before the task that needs it", "rel": ["graph/topological-sort"]}
-{"q": "collapse a directed graph into a DAG of mutually reachable groups", "rel": ["graph/strongly-connected-components"]}
+{"q": "condense a directed network into a DAG where each node is a set of vertices that can all reach each other", "rel": ["graph/strongly-connected-components"]}
 {"q": "satisfy a boolean formula where every clause has two literals", "rel": ["graph/2SAT"]}
 {"q": "can the vertices be colored with two colors so no edge joins the same color", "rel": ["graph/bipartite-check"]}
-{"q": "maximum matching between two groups of vertices", "rel": ["graph/kuhn_maximum_bipartite_matching", "graph/hungarian-algorithm"]}
+{"q": "pair up as many students and projects as possible when only some pairs are compatible", "rel": ["graph/kuhn_maximum_bipartite_matching", "graph/hungarian-algorithm"]}
 {"q": "assign n workers to n jobs minimizing the total cost", "rel": ["graph/hungarian-algorithm", "graph/Assignment-problem-min-flow"]}
 {"q": "fastest algorithm for max flow using level graphs and blocking flows", "rel": ["graph/dinic", "graph/mpm"]}
 {"q": "connect all cities with roads of minimum total length", "rel": ["graph/mst_kruskal", "graph/mst_prim", "graph/mst_kruskal_with_dsu"]}
 {"q": "find the closest common parent of two nodes in a rooted tree", "rel": ["graph/lca", "graph/lca_binary_lifting", "graph/lca_farachcoltonbender", "graph/lca_tarjan"]}
 {"q": "answer path queries on a tree by splitting it into chains", "rel": ["graph/hld"]}
-{"q": "count how many spanning trees a graph has using a matrix determinant", "rel": ["graph/kirchhoff-theorem"]}
+{"q": "in how many different ways can I pick n-1 edges that keep every vertex connected without any loop?", "rel": ["graph/kirchhoff-theorem"]}
 {"q": "walk that uses every edge exactly once", "rel": ["graph/euler_path"]}
 {"q": "encode a labeled tree as a sequence of n-2 numbers", "rel": ["graph/pruefer_code"]}
 {"q": "merge sets and check whether two elements are in the same set quickly", "rel": ["data_structures/disjoint_set_union"]}
 {"q": "prefix sums with point updates in logarithmic time using lowbit", "rel": ["data_structures/fenwick"]}
 {"q": "range sum queries and range assignment with lazy propagation", "rel": ["data_structures/segment_tree"]}
-{"q": "idempotent range minimum queries answered in constant time after n log n preprocessing", "rel": ["data_structures/sparse-table", "sequences/rmq"]}
+{"q": "answer many queries for the smallest value between positions l and r of a fixed array, each in O(1)", "rel": ["data_structures/sparse-table", "sequences/rmq", "graph/rmq_linear"]}
 {"q": "balanced binary search tree that uses random priorities", "rel": ["data_structures/treap"]}
-{"q": "queue that can report its minimum element in O(1)", "rel": ["data_structures/stack_queue_modification"]}
+{"q": "a stack or queue that can also tell me its smallest element instantly", "rel": ["data_structures/stack_queue_modification"]}
 {"q": "split the array into blocks of size about square root of n to answer queries", "rel": ["data_structures/sqrt_decomposition", "data_structures/sqrt-tree"]}
-{"q": "longest strictly increasing subsequence in n log n", "rel": ["dynamic_programming/longest_increasing_subsequence"]}
+{"q": "length of the longest chain a1 < a2 < ... I can pick from an array while keeping the original order", "rel": ["dynamic_programming/longest_increasing_subsequence"]}
 {"q": "choose items with weights to maximize value without exceeding capacity", "rel": ["dynamic_programming/knapsack"]}
 {"q": "speed up a dp where the optimal split point is monotone", "rel": ["dynamic_programming/divide-and-conquer-dp", "dynamic_programming/knuth-optimization"]}
 {"q": "tiling a grid with dominoes using bitmask dp over the column profile", "rel": ["dynamic_programming/profile-dynamics"]}
 {"q": "maintain lines and query the minimum value at a point x", "rel": ["geometry/convex_hull_trick"]}
-{"q": "smallest convex polygon containing all given points", "rel": ["geometry/convex-hull"]}
-{"q": "count integer points inside a polygon from its area and boundary points", "rel": ["geometry/picks-theorem", "geometry/lattice-points"]}
-{"q": "closest pair among n points in the plane", "rel": ["geometry/nearest_points"]}
-{"q": "do two line segments cross each other", "rel": ["geometry/check-segments-intersection", "geometry/segments-intersection"]}
+{"q": "shortest fence that encloses every tree in an orchard", "rel": ["geometry/convex-hull"]}
+{"q": "how many grid points lie strictly within a polygon whose corners have integer coordinates?", "rel": ["geometry/picks-theorem", "geometry/lattice-points"]}
+{"q": "which two of n cities on a map are nearest to each other?", "rel": ["geometry/nearest_points"]}
+{"q": "given two straight pieces of road on a map, do they meet anywhere?", "rel": ["geometry/check-segments-intersection", "geometry/segments-intersection"]}
 {"q": "compute a to the power b quickly by repeated squaring", "rel": ["algebra/binary-exp"]}
 {"q": "find x and y such that a x plus b y equals gcd of a and b", "rel": ["algebra/extended-euclid-algorithm", "algebra/linear-diophantine-equation"]}
-{"q": "inverse of a number modulo a prime", "rel": ["algebra/module-inverse"]}
+{"q": "compute a divided by b modulo 1e9+7", "rel": ["algebra/module-inverse"]}
 {"q": "list all primes up to n efficiently", "rel": ["algebra/sieve-of-eratosthenes", "algebra/prime-sieve-linear"]}
 {"q": "count integers up to n that are coprime with n", "rel": ["algebra/phi-function"]}
 {"q": "solve a system of congruences with pairwise coprime moduli", "rel": ["algebra/chinese-remainder-theorem", "algebra/garners-algorithm"]}
@@ -50,9 +50,46 @@
 {"q": "all palindromic substrings in linear time", "rel": ["string/manacher"]}
 {"q": "sort all suffixes of a string", "rel": ["string/suffix-array"]}
 {"q": "who wins a game of taking stones from several piles", "rel": ["game_theory/sprague-grundy-nim"]}
-{"q": "detect a cycle in a linked list with two pointers", "rel": ["others/tortoise_and_hare"]}
+{"q": "a sequence x, f(x), f(f(x)), ... eventually repeats; find where the loop starts using O(1) memory", "rel": ["others/tortoise_and_hare"]}
 {"q": "find the maximum of a unimodal function", "rel": ["num_methods/ternary_search"]}
 {"q": "people in a circle eliminating every k-th one, who survives", "rel": ["others/josephus_problem"]}
 {"q": "smallest non-negative integer missing from an array", "rel": ["sequences/mex"]}
-{"q": "solve a system of linear equations by row reduction", "rel": ["linear_algebra/linear-system-gauss"]}
+{"q": "recover n unknowns from n equations", "rel": ["linear_algebra/linear-system-gauss"]}
 {"q": "k-th smallest element without fully sorting", "rel": ["sequences/k-th"]}
+{"q": "count the walks of exactly k steps between two vertices", "rel": ["graph/fixed_length_paths"]}
+{"q": "cheapest way to ship k units of goods through a network where each edge has a per-unit price", "rel": ["graph/min_cost_flow"]}
+{"q": "a flow where every pipe must carry at least some minimum amount", "rel": ["graph/flow_with_demands"]}
+{"q": "fewest edges to delete so that the graph falls apart", "rel": ["graph/edge_vertex_connectivity", "graph/stoer_wagner_mincut"]}
+{"q": "global minimum cut of an undirected weighted graph without choosing a source and sink", "rel": ["graph/stoer_wagner_mincut"]}
+{"q": "make every street one-way while keeping every place reachable from every other place", "rel": ["graph/strong-orientation"]}
+{"q": "the second cheapest way to connect all nodes with a tree", "rel": ["graph/second_best_mst"]}
+{"q": "distances from one node with non-negative weights on a huge sparse graph using a heap", "rel": ["graph/dijkstra_sparse", "graph/dijkstra"]}
+{"q": "how many separate pieces does an undirected graph consist of?", "rel": ["graph/search-for-connected-components", "graph/depth-first-search", "graph/breadth-first-search", "data_structures/disjoint_set_union"]}
+{"q": "split a tree recursively at the node whose removal leaves pieces of at most half the size", "rel": ["graph/centroid_decomposition"]}
+{"q": "two players move a token along edges of a graph that may have cycles; who wins with optimal play?", "rel": ["game_theory/games_on_graphs"]}
+{"q": "number of ways to choose k items out of n modulo a prime", "rel": ["combinatorics/binomial-coefficients"]}
+{"q": "how many numbers up to N are divisible by none of a given set of primes?", "rel": ["combinatorics/inclusion-exclusion"]}
+{"q": "list every subset of size k of n elements", "rel": ["combinatorics/generating_combinations"]}
+{"q": "ordering of all n-bit numbers where neighbours differ in exactly one bit", "rel": ["algebra/gray-code"]}
+{"q": "how many times does a prime p divide n factorial?", "rel": ["algebra/factorial-divisors"]}
+{"q": "n factorial modulo p with the factors of p removed, for very large n", "rel": ["algebra/factorial-modulo"]}
+{"q": "find x such that a to the power x is congruent to b modulo m", "rel": ["algebra/discrete-log"]}
+{"q": "how many divisors does a number have, and what do they add up to?", "rel": ["algebra/divisors"]}
+{"q": "break a 64-bit number into its prime factors quickly", "rel": ["algebra/factorization"]}
+{"q": "a number modulo n whose powers produce every residue coprime to n", "rel": ["algebra/primitive-root"]}
+{"q": "area of a polygon given its corners in order", "rel": ["geometry/area-of-simple-polygon", "geometry/oriented-triangle-area"]}
+{"q": "smallest circle that covers all the points", "rel": ["geometry/enclosing-circle"]}
+{"q": "for many query points, is each one inside a fixed convex polygon?", "rel": ["geometry/point-in-convex-polygon", "geometry/point-location"]}
+{"q": "where do two circles meet?", "rel": ["geometry/circle-circle-intersection"]}
+{"q": "total length of the line covered by a set of intervals", "rel": ["geometry/length-of-segments-union"]}
+{"q": "find where f(x) equals zero by repeatedly following the tangent line", "rel": ["num_methods/roots_newton"]}
+{"q": "approximate a definite integral numerically", "rel": ["num_methods/simpson-integration"]}
+{"q": "randomised optimisation that sometimes accepts a worse state, less often as it cools down", "rel": ["num_methods/simulated_annealing"]}
+{"q": "can this sliding-tile puzzle position be solved?", "rel": ["others/15-puzzle"]}
+{"q": "evaluate an arithmetic expression string that respects operator precedence and parentheses", "rel": ["string/expression_parsing"]}
+{"q": "number of different substrings of a string", "rel": ["string/suffix-array", "string/suffix-automaton", "string/string-hashing", "string/suffix-tree-ukkonen"]}
+{"q": "order jobs that go through two machines in sequence to finish everything as early as possible", "rel": ["schedules/schedule_two_machines"]}
+{"q": "an array that supports inserting, deleting and reversing ranges at arbitrary positions in log time", "rel": ["data_structures/treap"]}
+{"q": "largest all-zero rectangle in a binary matrix", "rel": ["dynamic_programming/zero_matrix"]}
+{"q": "contiguous part of an array with the largest sum", "rel": ["others/maximum_average_segment"]}
+{"q": "fraction closest to a given real number with a bounded denominator", "rel": ["others/stern_brocot_tree_farey_sequences", "algebra/continued-fractions"]}
