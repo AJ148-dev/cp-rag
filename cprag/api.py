@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -28,6 +30,32 @@ Method = Literal["bm25", "dense", "hybrid", "rerank"]
 
 app = FastAPI(title="CP-Algorithms RAG", version="1.1")
 retriever = Retriever(INDEX_DIR)
+
+
+# Answers use the server owner's Gemini key, so cap how often one visitor can ask.
+ASK_LIMIT = int(os.environ.get("ASK_LIMIT_PER_10_MIN", "20"))
+_ask_log: dict[str, deque] = defaultdict(deque)
+_ask_lock = threading.Lock()
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    return forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "?")
+
+
+def _check_rate_limit(request: Request) -> None:
+    if ASK_LIMIT <= 0:
+        return
+    now, window = time.monotonic(), 600.0
+    with _ask_lock:
+        log = _ask_log[_client_ip(request)]
+        while log and now - log[0] > window:
+            log.popleft()
+        if len(log) >= ASK_LIMIT:
+            wait = int(window - (now - log[0])) + 1
+            raise HTTPException(429, f"Answer limit reached ({ASK_LIMIT} per 10 minutes). "
+                                     f"Try again in {wait // 60 + 1} min; search still works.")
+        log.append(now)
 
 
 class AskRequest(BaseModel):
@@ -69,7 +97,8 @@ def search(q: str = Query(min_length=3, max_length=500),
 
 
 @app.post("/ask")
-def ask(req: AskRequest):
+def ask(req: AskRequest, request: Request):
+    _check_rate_limit(request)
     hits, body = _retrieve(req.question, req.k, req.method)
     try:
         text = answer(req.question, hits)
@@ -83,7 +112,8 @@ def _sse(event: str, data: dict) -> str:
 
 
 @app.post("/ask/stream")
-def ask_stream(req: AskRequest):
+def ask_stream(req: AskRequest, request: Request):
+    _check_rate_limit(request)
     hits, body = _retrieve(req.question, req.k, req.method)
 
     def events():

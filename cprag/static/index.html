@@ -359,7 +359,31 @@ function renderMath(el) {
   if (window.renderMathInElement) renderMathInElement(el, {
     delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false });
 }
-function cleanText(t) { return t.replace(/\*\*/g, "").replace(/\[code omitted\]/g, "…"); }
+// Chunks can start or end in the middle of a $...$ formula. With an odd number of $, drop whichever
+// stray $ (first or last) leaves the least text inside math, so prose is not rendered as a formula.
+function balanceMath(t) {
+  const spanLen = (s, re) => (s.match(re) || []).reduce((a, m) => a + m.length, 0);
+  const DISPLAY = /\$\$[\s\S]*?\$\$/g;
+  // 1. Display math: an unmatched $$ means a block was cut at the start or end of the chunk; trim it off.
+  const d = [...t.matchAll(/\$\$/g)].map((m) => m.index);
+  if (d.length % 2) {
+    const cutEnd = t.slice(0, d.at(-1)).trimEnd() + " …";
+    const cutStart = "… " + t.slice(d[0] + 2).trimStart();
+    t = spanLen(cutEnd, DISPLAY) <= spanLen(cutStart, DISPLAY) ? cutEnd : cutStart;
+  }
+  // 2. Inline math, ignoring complete display blocks.
+  const blocks = [];
+  let s = t.replace(DISPLAY, (m) => `\u0000${blocks.push(m) - 1}\u0000`);
+  const idx = [...s.matchAll(/\$/g)].map((m) => m.index);
+  if (idx.length % 2) {
+    const INLINE = /\$[^$]*\$/g;
+    const noFirst = s.slice(0, idx[0]) + s.slice(idx[0] + 1);
+    const noLast = s.slice(0, idx.at(-1)) + s.slice(idx.at(-1) + 1);
+    s = spanLen(noFirst, INLINE) <= spanLen(noLast, INLINE) ? noFirst : noLast;
+  }
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
+}
+function cleanText(t) { return balanceMath(t.replace(/\*\*/g, "").replace(/\[code omitted\]/g, "…")); }
 function skeleton(n) { return Array.from({ length: n }, (_, i) => `<div class="skel" style="width:${94 - (i * 17) % 42}%"></div>`).join(""); }
 function setMethod(m) { method = m; for (const b of $("methods").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === m)); }
 
@@ -520,6 +544,15 @@ async function run(q) {
       method: "POST", headers: { "content-type": "application/json" }, signal: controller.signal,
       body: JSON.stringify({ question: q, k: 5, method }),
     });
+    if (r.status === 429) {
+      // Answer limit reached: still show sources, explain why there is no answer.
+      const d = await r.json();
+      const s = await fetch(`/search?q=${encodeURIComponent(q)}&k=5&method=${method}`, { signal: controller.signal });
+      if (id !== runId) return;
+      if (s.ok) applySearchPayload(await s.json());
+      $("answer").innerHTML = `<div class="notice warn">${esc(d.detail)}</div>`;
+      return;
+    }
     if (!r.ok) { const d = await r.json(); throw new Error(d.detail?.[0]?.msg || d.detail || r.statusText); }
     await readSSE(r, (ev, data) => {
       if (id !== runId) return;
