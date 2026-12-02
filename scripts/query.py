@@ -3,7 +3,7 @@
 Usage:
   python scripts/query.py "how do I find bridges in a graph?"
   python scripts/query.py "..." --method bm25 --k 3
-  python scripts/query.py "..." --answer        # also generate an answer with Claude
+  python scripts/query.py "..." --answer        # also generate an answer with Gemini
 """
 import argparse
 import sys
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     ap.add_argument("question")
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--method", choices=METHODS, default="rerank")
-    ap.add_argument("--answer", action="store_true", help="generate an answer with Claude")
+    ap.add_argument("--answer", action="store_true", help="generate an answer with Gemini")
     args = ap.parse_args()
 
     retriever = Retriever(ROOT / "index", use_reranker=args.method == "rerank")

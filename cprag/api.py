@@ -1,4 +1,4 @@
-"""FastAPI service: /search returns ranked chunks, /ask adds a Claude-generated answer.
+"""FastAPI service: /search returns ranked chunks, /ask adds a Gemini-generated answer.
 
 Run: uvicorn cprag.api:app --port 8000
 """
@@ -9,22 +9,29 @@ import time
 from pathlib import Path
 from typing import Literal
 
-import anthropic
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from .generate import answer
+from .generate import GeminiError, answer
 from .retriever import Retriever
 
 INDEX_DIR = Path(os.environ.get("CPRAG_INDEX", Path(__file__).resolve().parents[1] / "index"))
 
 app = FastAPI(title="CP-Algorithms RAG", version="1.0")
 retriever = Retriever(INDEX_DIR)
+STATIC = Path(__file__).resolve().parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def ui():
+    return FileResponse(STATIC / "index.html")
 
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
     k: int = Field(default=5, ge=1, le=10)
+    method: Literal["bm25", "dense", "hybrid", "rerank"] = "rerank"
 
 
 @app.get("/health")
@@ -45,21 +52,10 @@ def search(q: str = Query(min_length=3, max_length=500),
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    hits = retriever.search(req.question, k=req.k, method="rerank")
+    hits = retriever.search(req.question, k=req.k, method=req.method)
     sources = [h.to_dict() for h in hits]
     try:
         text = answer(req.question, hits)
-    except TypeError as e:
-        # Raised by the SDK when no API key, auth token or profile is configured.
-        if "authentication" not in str(e):
-            raise
-        raise HTTPException(503, "No Anthropic credentials configured; use /search instead.")
-    except anthropic.AuthenticationError:
-        raise HTTPException(503, "Anthropic credentials were rejected; use /search instead.")
-    except anthropic.RateLimitError:
-        raise HTTPException(429, "Rate limited by the Anthropic API; retry shortly.")
-    except anthropic.APIStatusError as e:
-        raise HTTPException(502, f"Anthropic API error: {e.status_code}")
-    except anthropic.APIConnectionError:
-        raise HTTPException(502, "Could not reach the Anthropic API.")
+    except GeminiError as e:
+        raise HTTPException(e.status, str(e))
     return {"question": req.question, "answer": text, "sources": sources}

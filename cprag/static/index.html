@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP-Algorithms RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-2: #f1f0ec;
+    --ink: #17171a;
+    --ink-2: #4b4b55;
+    --ink-3: #8a8a94;
+    --line: #e4e3de;
+    --accent: #5b4cdb;
+    --accent-ink: #ffffff;
+    --accent-soft: #ecebfd;
+    --warn-bg: #fff6e6;
+    --warn-ink: #8a5a00;
+    --err-bg: #fdecec;
+    --err-ink: #a12828;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 6px 24px rgba(20,20,30,.06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f12;
+      --surface: #17171c;
+      --surface-2: #1f1f26;
+      --ink: #ececf1;
+      --ink-2: #b4b4c0;
+      --ink-3: #7c7c8a;
+      --line: #2a2a33;
+      --accent: #8f83ff;
+      --accent-ink: #0f0f12;
+      --accent-soft: #24213f;
+      --warn-bg: #2b2414;
+      --warn-ink: #f0c46b;
+      --err-bg: #2e1717;
+      --err-ink: #ff9d9d;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header + search */
+  header { padding: 56px 0 28px; transition: padding .25s ease; }
+  body.has-results header { padding: 22px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink);
+    font: 600 14px/1 "JetBrains Mono", monospace;
+  }
+  .brand h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  .tagline { color: var(--ink-2); margin: 0 0 22px; max-width: 640px; }
+  body.has-results .tagline { display: none; }
+
+  form.search {
+    display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 6px; box-shadow: var(--shadow);
+  }
+  form.search:focus-within { border-color: var(--accent); }
+  #q {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
+    font: inherit; font-size: 16px; padding: 10px 12px;
+  }
+  #q::placeholder { color: var(--ink-3); }
+  .btn {
+    border: 0; border-radius: 10px; padding: 0 18px; font: 600 14px/1 Inter, sans-serif;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; white-space: nowrap;
+  }
+  .btn:disabled { opacity: .6; cursor: progress; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 14px; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--ink-2); font: 500 13px/1 Inter, sans-serif;
+    padding: 7px 11px; border-radius: 8px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+  .toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .label { color: var(--ink-3); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  body.has-results .examples { display: none; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    border-radius: 999px; padding: 7px 13px; font: 13px/1.2 Inter, sans-serif; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+
+  /* Results */
+  main { padding-bottom: 60px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px 24px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .panel-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); margin: 0; font-weight: 600; }
+  .meta { color: var(--ink-3); font-size: 12px; font-family: "JetBrains Mono", monospace; }
+
+  .answer { font-size: 15.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .answer > :first-child { margin-top: 0; }
+  .answer > :last-child { margin-bottom: 0; }
+  .answer h1, .answer h2, .answer h3 { font-size: 16px; margin: 18px 0 6px; }
+  .answer code { font: 13px "JetBrains Mono", monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+  .answer pre { background: var(--surface-2); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+  .answer pre code { background: none; padding: 0; }
+  .cite {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px;
+    margin: 0 1px; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+    font: 600 11px/1 "JetBrains Mono", monospace; vertical-align: 2px; cursor: pointer;
+  }
+  .cite:hover { background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+
+  .notice { border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .notice.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .notice.err { background: var(--err-bg); color: var(--err-ink); }
+  .notice code { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+
+  .sources { display: flex; flex-direction: column; gap: 12px; }
+  .src {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .src.flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .src-top { display: flex; gap: 10px; align-items: flex-start; }
+  .num {
+    flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+    background: var(--surface-2); color: var(--ink-2); font: 600 11px/1 "JetBrains Mono", monospace; margin-top: 1px;
+  }
+  .src-title { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+  .src-section { color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+  .src-text { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; margin: 10px 0 0; overflow-wrap: anywhere; }
+  .src-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; }
+  .score { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font: 12px "JetBrains Mono", monospace; }
+  .bar { width: 64px; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .open { font-size: 13px; font-weight: 500; }
+
+  /* Loading skeletons */
+  .skel { border-radius: 6px; height: 12px; margin: 10px 0; background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
+  @keyframes sh { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } header, .src { transition: none; } }
+
+  footer { color: var(--ink-3); font-size: 12.5px; padding: 26px 0 40px; border-top: 1px solid var(--line); }
+  kbd { font: 11px "JetBrains Mono", monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; color: var(--ink-2); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><div class="logo">cp</div><h1>CP-Algorithms RAG</h1></div>
+      <p class="tagline">Ask an algorithms question in plain English. Hybrid search finds the right sections across
+        163 cp-algorithms.com articles, and Gemini answers with citations.</p>
+
+      <form class="search" id="form" autocomplete="off">
+        <input id="q" name="q" type="search" placeholder="e.g. which edges disconnect a graph if removed?" aria-label="Question" maxlength="500">
+        <button class="btn" id="go" type="submit">Ask</button>
+      </form>
+
+      <div class="controls">
+        <div><span class="label">Retrieval</span>
+          <div class="seg" id="methods" role="group" aria-label="Retrieval method">
+            <button type="button" data-m="rerank" aria-pressed="true">Hybrid + rerank</button>
+            <button type="button" data-m="hybrid" aria-pressed="false">Hybrid</button>
+            <button type="button" data-m="dense" aria-pressed="false">Embeddings</button>
+            <button type="button" data-m="bm25" aria-pressed="false">BM25</button>
+          </div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="gen" checked> Generate answer</label>
+      </div>
+
+      <div class="examples" id="examples">
+        <button class="chip" type="button">shortest path when edges have weight 0 or 1</button>
+        <button class="chip" type="button">which edges disconnect a graph if removed?</button>
+        <button class="chip" type="button">inverse of a number modulo a prime</button>
+        <button class="chip" type="button">all palindromic substrings in linear time</button>
+        <button class="chip" type="button">speed up a dp where the optimal split point is monotone</button>
+        <button class="chip" type="button">who wins a game of taking stones from piles?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap hidden" id="results">
+    <div class="grid">
+      <section class="panel" id="answerPanel">
+        <div class="panel-head"><h2>Answer</h2><span class="meta" id="answerMeta"></span></div>
+        <div id="answer" class="answer"></div>
+      </section>
+      <section>
+        <div class="panel-head" style="padding: 0 4px;"><h2>Sources</h2><span class="meta" id="searchMeta"></span></div>
+        <div class="sources" id="sources"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    Content from <a href="https://cp-algorithms.com" target="_blank" rel="noopener">cp-algorithms.com</a> (CC BY-SA 4.0).
+    Press <kbd>/</kbd> to search. <span id="health"></span>
+  </footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let method = "rerank";
+let runId = 0;
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function renderMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+      throwOnError: false,
+    });
+  }
+}
+
+// Shorten a snippet without leaving an unclosed $...$ formula.
+function snippet(text, max = 340) {
+  let s = text.replace(/\*\*/g, "").replace(/\[code omitted\]/g, "…");
+  if (s.length <= max) return s;
+  s = s.slice(0, max);
+  if ((s.match(/\$/g) || []).length % 2) s = s.slice(0, s.lastIndexOf("$"));
+  return s.replace(/\s+\S*$/, "") + " …";
+}
+
+function setMethod(m) {
+  method = m;
+  for (const b of $("methods").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.m === m));
+}
+
+function skeleton(n) {
+  return Array.from({ length: n }, (_, i) => `<div class="skel" style="width:${92 - (i * 13) % 40}%"></div>`).join("");
+}
+
+function renderSources(results) {
+  const max = Math.max(...results.map((r) => r.score));
+  const min = Math.min(...results.map((r) => r.score));
+  $("sources").innerHTML = results.map((r, i) => {
+    const pct = max === min ? 100 : Math.round(20 + 80 * (r.score - min) / (max - min));
+    return `<article class="src" id="src-${i + 1}">
+      <div class="src-top"><div class="num">${i + 1}</div>
+        <div><div class="src-title">${esc(r.title)}</div>
+        ${r.section ? `<div class="src-section">${esc(r.section)}</div>` : ""}</div></div>
+      <p class="src-text">${esc(snippet(r.text))}</p>
+      <div class="src-foot">
+        <span class="score"><span class="bar"><i style="width:${pct}%"></i></span>${r.score.toFixed(3)}</span>
+        <a class="open" href="${esc(r.url)}" target="_blank" rel="noopener">Open article ↗</a>
+      </div></article>`;
+  }).join("");
+  renderMath($("sources"));
+}
+
+// Markdown + math + clickable [n] citations.
+function renderAnswer(text) {
+  const maths = [];
+  let src = text.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g, (m) => `@@MATH${maths.push(m) - 1}@@`);
+  src = src.replace(/\[(\d+(?:\s*,\s*\d+)*)\](?!\()/g, (_, nums) =>
+    nums.split(/\s*,\s*/).map((n) => `<a class="cite" data-i="${n}" href="#src-${n}">${n}</a>`).join(""));
+  let html = DOMPurify.sanitize(marked.parse(src));
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => esc(maths[+i]));
+  $("answer").innerHTML = html;
+  renderMath($("answer"));
+}
+
+function flash(i) {
+  const el = $(`src-${i}`);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1400);
+}
+
+async function run(q) {
+  q = q.trim();
+  if (q.length < 3) return;
+  const id = ++runId;
+  const wantAnswer = $("gen").checked;
+  history.replaceState(null, "", `?q=${encodeURIComponent(q)}`);
+  document.body.classList.add("has-results");
+  $("results").classList.remove("hidden");
+  $("go").disabled = true;
+  $("answerPanel").classList.toggle("hidden", !wantAnswer);
+  $("sources").innerHTML = `<div class="src">${skeleton(4)}</div><div class="src">${skeleton(3)}</div>`;
+  $("answer").innerHTML = skeleton(5);
+  $("searchMeta").textContent = $("answerMeta").textContent = "";
+
+  const search = fetch(`/search?q=${encodeURIComponent(q)}&k=5&method=${method}`).then(async (r) => {
+    const d = await r.json();
+    if (id !== runId) return;
+    if (!r.ok) throw new Error(d.detail?.[0]?.msg || d.detail || r.statusText);
+    renderSources(d.results);
+    $("searchMeta").textContent = `${d.results.length} results · ${d.latency_ms} ms`;
+  }).catch((e) => {
+    if (id === runId) $("sources").innerHTML = `<div class="notice err">Search failed: ${esc(String(e.message || e))}</div>`;
+  });
+
+  let ask = Promise.resolve();
+  if (wantAnswer) {
+    const t0 = performance.now();
+    ask = fetch("/ask", { method: "POST", headers: { "content-type": "application/json" },
+                          body: JSON.stringify({ question: q, k: 5, method }) })
+      .then(async (r) => {
+        const d = await r.json();
+        if (id !== runId) return;
+        if (r.status === 503) {
+          $("answer").innerHTML = `<div class="notice warn">Answers need a Gemini key. Add <code>GEMINI_API_KEY</code> to
+            <code>.env</code> and restart the server. Search results still work.<br><small>${esc(String(d.detail))}</small></div>`;
+          return;
+        }
+        if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : r.statusText);
+        renderAnswer(d.answer);
+        $("answerMeta").textContent = `gemini · ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+      }).catch((e) => {
+        if (id === runId) $("answer").innerHTML = `<div class="notice err">${esc(String(e.message || e))}</div>`;
+      });
+  }
+  await Promise.all([search, ask]);
+  if (id === runId) $("go").disabled = false;
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); run($("q").value); });
+$("methods").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-m]");
+  if (!b) return;
+  setMethod(b.dataset.m);
+  if ($("q").value.trim().length >= 3 && document.body.classList.contains("has-results")) run($("q").value);
+});
+$("examples").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (c) { $("q").value = c.textContent; run(c.textContent); }
+});
+$("answer").addEventListener("click", (e) => {
+  const c = e.target.closest(".cite");
+  if (c) { e.preventDefault(); flash(c.dataset.i); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  fetch("/health").then((r) => r.json()).then((d) => { $("health").textContent = `${d.chunks.toLocaleString()} chunks indexed.`; }).catch(() => {});
+  const q = new URLSearchParams(location.search).get("q");
+  if (q) { $("q").value = q; run(q); } else { $("q").focus(); }
+});
+</script>
+</body>
+</html>

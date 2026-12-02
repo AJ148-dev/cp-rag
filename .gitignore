@@ -3,3 +3,4 @@ __pycache__/
 data/corpus_repo/
 index/
 .DS_Store
+.env

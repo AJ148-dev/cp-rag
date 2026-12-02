@@ -4,4 +4,5 @@ rank-bm25
 numpy
 fastapi
 uvicorn[standard]
-anthropic
+httpx
+python-dotenv

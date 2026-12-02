@@ -15,7 +15,7 @@ Markdown articles ──► chunker ──► 1,611 chunks (title + section + ~2
                                       │
                          cross-encoder reranker (top 30)
                                       │
-                     FastAPI  /search  ·  /ask (Claude, cited answer)
+                     FastAPI  /search  ·  /ask (Gemini, cited answer)
 ```
 
 - **Chunking:** articles are split on headings, then into 220-word windows with 40-word overlap.
@@ -24,7 +24,7 @@ Markdown articles ──► chunker ──► 1,611 chunks (title + section + ~2
 - **Dense retrieval:** `BAAI/bge-small-en-v1.5` sentence embeddings in a FAISS inner-product index.
 - **Hybrid:** Reciprocal Rank Fusion of the two rankings.
 - **Reranking:** `cross-encoder/ms-marco-MiniLM-L-6-v2` re-scores the top 30 hybrid candidates.
-- **Generation:** Claude answers using only the retrieved sources and cites them as [1], [2].
+- **Generation:** Gemini (`gemini-3.5-flash-lite` by default) answers using only the retrieved sources and cites them as [1], [2].
 
 ## Results
 
@@ -51,11 +51,18 @@ python scripts/build_index.py          # chunk + embed (about 30 s)
 python eval/evaluate.py                # reproduce the table above
 python scripts/query.py "shortest path when edges have weight 0 or 1"
 
-uvicorn cprag.api:app --port 8000      # http://localhost:8000/docs
+uvicorn cprag.api:app --port 8000      # UI at http://localhost:8000, API docs at /docs
 ```
 
-`/ask` needs Anthropic credentials (`export ANTHROPIC_API_KEY=...`). Without them it returns
-HTTP 503 and `/search` still works.
+`/ask` needs a Gemini API key: `cp .env.example .env` and set `GEMINI_API_KEY`
+(free at https://aistudio.google.com/apikey). Without it `/ask` returns HTTP 503 and `/search` still works.
+
+### Web UI
+
+Open http://localhost:8000 after starting the server. Type a question (or pick an example), choose the
+retrieval method, and see the Gemini answer next to its sources. Citations like [1] are clickable and jump to
+the matching source card; formulas are rendered with KaTeX. Search results appear immediately, without waiting
+for the answer.
 
 ### API
 
@@ -70,8 +77,9 @@ HTTP 503 and `/search` still works.
 ```
 cprag/ingest.py      Markdown parsing and chunking
 cprag/retriever.py   BM25, dense, hybrid and reranked retrieval
-cprag/generate.py    grounded answer generation with Claude
+cprag/generate.py    grounded answer generation with Gemini
 cprag/api.py         FastAPI service
+cprag/static/        single-page web UI
 scripts/             index building and CLI demo
 eval/                labelled questions, evaluation script, results
 ```
