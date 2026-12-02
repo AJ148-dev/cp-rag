@@ -28,7 +28,9 @@ STATIC = Path(__file__).resolve().parent / "static"
 EVAL_RESULTS = Path(__file__).resolve().parents[1] / "eval" / "results.json"
 Method = Literal["bm25", "dense", "hybrid", "rerank"]
 
-app = FastAPI(title="CP-Algorithms RAG", version="1.1")
+from . import __version__
+
+app = FastAPI(title="CP-Algorithms RAG", version=__version__)
 retriever = Retriever(INDEX_DIR)
 
 

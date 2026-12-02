@@ -1,8 +1,13 @@
+# Retrieval: embeddings, reranker, vector index, keyword search
 sentence-transformers==6.3.0
 faiss-cpu==1.16.0
 rank-bm25==0.2.2
 numpy==2.5.5
+
+# API server
 fastapi==0.165.0
 uvicorn[standard]==0.55.0
+
+# Gemini client and .env loading
 httpx==0.29.0
 python-dotenv==1.2.4
